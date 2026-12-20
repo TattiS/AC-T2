@@ -6,6 +6,7 @@ REST API for a personal list of books, movies, series and games. No frontend.
 
 - `PRD.md`: product scope, business rules, assumptions and open questions. Read it before you add or change an endpoint, a validation limit, or anything about status, rating, completion date, ownership or deletion. Update it in the same change when a rule changes.
 - `ROADMAP.md`: read it when you choose or start the next task.
+- `specs/`: one specification per feature. Read the spec of a feature before you plan, build, test or change that feature.
 
 ## Checks
 
