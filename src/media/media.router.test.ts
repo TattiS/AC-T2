@@ -161,6 +161,109 @@ describe("GET /media", () => {
   });
 });
 
+describe("GET /media?sortByRating", () => {
+  const SORT_NOT_ALLOWED =
+    "Can't sort by rating: only completed items have a rating";
+
+  async function addItems(): Promise<void> {
+    const items = [
+      { title: "Three", status: "completed", rating: 3 },
+      { title: "Planned", status: "planned" },
+      { title: "Old five", status: "completed", rating: 5 },
+      { title: "One", status: "completed", rating: 1 },
+      { title: "Unrated", status: "completed" },
+      { title: "New five", status: "completed", rating: 5 },
+    ];
+    for (const item of items) {
+      await agent.post("/media").send({ ...item, type: "book" });
+    }
+  }
+
+  it.each([
+    [
+      "highest-lowest",
+      ["New five", "Old five", "Three", "One", "Unrated", "Planned"],
+    ],
+    [
+      "lowest-highest",
+      ["One", "Three", "New five", "Old five", "Unrated", "Planned"],
+    ],
+  ])(
+    "sorts %s with unrated items last and equal ratings newest first",
+    async (sort, titles) => {
+      await addItems();
+
+      const res = await agent.get(`/media?sortByRating=${sort}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body).toMatchObject({
+        items: titles.map((title) => ({ title })),
+        totalItems: 6,
+      });
+    },
+  );
+
+  it("sorts completed items", async () => {
+    await addItems();
+
+    const res = await agent.get(
+      "/media?status=completed&sortByRating=lowest-highest",
+    );
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      items: [
+        { title: "One" },
+        { title: "Three" },
+        { title: "New five" },
+        { title: "Old five" },
+        { title: "Unrated" },
+      ],
+      totalItems: 5,
+    });
+  });
+
+  it("sorts the whole list before splitting it into pages", async () => {
+    await addItems();
+
+    const res = await agent.get(
+      "/media?sortByRating=highest-lowest&page=2&perPage=2",
+    );
+
+    expect(res.body).toMatchObject({
+      items: [{ title: "Three" }, { title: "One" }],
+      totalItems: 6,
+      totalPages: 3,
+    });
+  });
+
+  it.each(["planned", "in_progress"])(
+    "rejects sorting %s items, even when the list is empty",
+    async (status) => {
+      const res = await agent.get(
+        `/media?status=${status}&sortByRating=highest-lowest`,
+      );
+
+      expect(res.status).toBe(400);
+      expect(res.body).toEqual({
+        message: `sortByRating: ${SORT_NOT_ALLOWED}`,
+        errors: { sortByRating: [SORT_NOT_ALLOWED] },
+      });
+    },
+  );
+
+  it.each([
+    ["an invalid", "sortByRating=highest"],
+    ["an empty", "sortByRating="],
+    ["a repeated", "sortByRating=highest-lowest&sortByRating=highest-lowest"],
+  ])("rejects %s value", async (_name, query) => {
+    const res = await agent.get(`/media?${query}`);
+
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty("errors.sortByRating");
+  });
+});
+
 describe("another user's items", () => {
   beforeEach(async () => {
     const otherAgent = request.agent(app);

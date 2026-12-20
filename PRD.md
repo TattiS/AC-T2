@@ -10,7 +10,7 @@ This is a learning project with fictional data. It has no frontend.
 
 - Register, log in, log out and get the current user.
 - Add, view, change and delete media items.
-- List items page by page, newest first, with an optional status filter.
+- List items page by page, newest first or sorted by rating, with an optional status filter.
 - Read the API documentation at `/docs` and send requests from it.
 
 ## Business rules
@@ -43,6 +43,13 @@ This is a learning project with fictional data. It has no frontend.
 - The date stays the same while the item stays completed.
 - When an item is no longer completed, its rating and completion date are erased. If it is completed again, it gets a new date.
 
+### Sorting by rating
+
+- The list can be sorted from the highest rating to the lowest, or from the lowest to the highest. Without sorting, the newest items come first.
+- In both directions, items without a rating come last, and items with the same rating are ordered by the date they were added, newest first.
+- Sorting works without a status filter and with completed. Together with planned or in progress it is an error, because these items never have a rating.
+- An invalid, empty or repeated sort value is an error.
+
 ### API documentation
 
 - The page `/docs` is open without a login in every environment, including production. It works without internet access.
@@ -56,6 +63,8 @@ This is a learning project with fictional data. It has no frontend.
 On 2026-12-19 the owner answered "not important" to every product question: next feature, API clients, erasing of rating and date, manual completion date, rating removal, duplicates, more statuses, time zone, other rules and existing data. The current behavior of the code is therefore the rule.
 
 On 2026-12-20 the owner chose the rules in "API documentation". The details are in `specs/api-docs.md`.
+
+On 2026-12-20 the owner chose the rules in "Sorting by rating". The details are in `specs/sort-by-rating.md`.
 
 ## Assumptions
 

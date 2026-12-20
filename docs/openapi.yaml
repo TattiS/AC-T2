@@ -177,7 +177,7 @@ paths:
       operationId: listMedia
       summary: List media items
       description: |
-        Returns the items of the current user page by page, newest first. A page after the last one has an empty `items` list. Unknown query parameters are ignored.
+        Returns the items of the current user page by page, newest first by default. Use `sortByRating` to sort the whole list by rating. A page after the last one has an empty `items` list. Unknown query parameters are ignored.
       security:
         - sessionCookie: []
       parameters:
@@ -186,6 +186,15 @@ paths:
           description: Return only the items with this status.
           schema:
             $ref: "#/components/schemas/MediaStatus"
+        - name: sortByRating
+          in: query
+          description: |
+            Sort the list by rating: `highest-lowest` puts the highest rating first, `lowest-highest` puts the lowest first. In both directions, items without a rating come last, and items with the same rating are ordered newest first.
+
+            Only completed items have a rating, so this parameter together with the status `planned` or `in_progress` returns 400. It can appear only once in a request.
+          schema:
+            type: string
+            enum: [highest-lowest, lowest-highest]
         - name: page
           in: query
           description: Page number.
@@ -228,10 +237,27 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ValidationError"
-              example:
-                message: "perPage: Too big: expected number to be <=100"
-                errors:
-                  perPage: ["Too big: expected number to be <=100"]
+              examples:
+                invalidValue:
+                  summary: A value is not valid
+                  value:
+                    message: "perPage: Too big: expected number to be <=100"
+                    errors:
+                      perPage: ["Too big: expected number to be <=100"]
+                invalidSort:
+                  summary: The sort value is not valid
+                  value:
+                    message: 'sortByRating: Invalid option: expected one of "highest-lowest"|"lowest-highest"'
+                    errors:
+                      sortByRating:
+                        - 'Invalid option: expected one of "highest-lowest"|"lowest-highest"'
+                sortNotAllowed:
+                  summary: Sorting together with the status planned or in_progress
+                  value:
+                    message: "sortByRating: Can't sort by rating: only completed items have a rating"
+                    errors:
+                      sortByRating:
+                        - "Can't sort by rating: only completed items have a rating"
         "401":
           $ref: "#/components/responses/Unauthorized"
     post:

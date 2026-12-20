@@ -28,17 +28,32 @@ export const updateMediaSchema = z
     when: (payload) => payload.issues.length === 0,
   });
 
-export const listMediaQuerySchema = z.object({
-  status: mediaStatusSchema.optional(),
-  page: z.coerce.number().int().min(1).default(1),
-  perPage: z.coerce.number().int().min(1).max(100).default(20),
-});
+const sortByRatingSchema = z.enum(["highest-lowest", "lowest-highest"]);
+
+export const listMediaQuerySchema = z
+  .object({
+    status: mediaStatusSchema.optional(),
+    sortByRating: sortByRatingSchema.optional(),
+    page: z.coerce.number().int().min(1).default(1),
+    perPage: z.coerce.number().int().min(1).max(100).default(20),
+  })
+  .refine(
+    ({ status, sortByRating }) =>
+      sortByRating === undefined ||
+      status === undefined ||
+      status === "completed",
+    {
+      path: ["sortByRating"],
+      error: "Can't sort by rating: only completed items have a rating",
+    },
+  );
 
 export const mediaIdParamsSchema = z.object({
   id: z.coerce.number().int().min(1).max(2147483647),
 });
 
 export type MediaStatusValue = z.infer<typeof mediaStatusSchema>;
+export type SortByRatingValue = z.infer<typeof sortByRatingSchema>;
 export type CreateMediaInput = z.infer<typeof createMediaSchema>;
 export type UpdateMediaInput = z.infer<typeof updateMediaSchema>;
 export type ListMediaQuery = z.infer<typeof listMediaQuerySchema>;
