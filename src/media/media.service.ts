@@ -5,6 +5,7 @@ import { applyCompletionRule } from "./completion-rule.ts";
 import type {
   CreateMediaInput,
   MediaStatusValue,
+  MediaTypeValue,
   SortByRatingValue,
   UpdateMediaInput,
 } from "./media.schema.ts";
@@ -27,6 +28,7 @@ export type MediaItem = Prisma.MediaItemGetPayload<{
 }>;
 
 type ListParams = {
+  type?: MediaTypeValue;
   status?: MediaStatusValue;
   sortByRating?: SortByRatingValue;
   page: number;
@@ -58,9 +60,9 @@ function listOrder(
 
 export async function list(
   userId: number,
-  { status, sortByRating, page, perPage }: ListParams,
+  { type, status, sortByRating, page, perPage }: ListParams,
 ): Promise<MediaPage> {
-  const where = { userId, status };
+  const where = { userId, type, status };
   const [items, totalItems] = await Promise.all([
     prisma.mediaItem.findMany({
       where,

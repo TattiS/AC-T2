@@ -10,7 +10,7 @@ This is a learning project with fictional data. It has no frontend.
 
 - Register, log in, log out and get the current user.
 - Add, view, change and delete media items.
-- List items page by page, newest first or sorted by rating, with an optional status filter.
+- List items page by page, newest first or sorted by rating, with optional type and status filters.
 - Read the API documentation at `/docs` and send requests from it.
 
 ## Business rules
@@ -43,6 +43,14 @@ This is a learning project with fictional data. It has no frontend.
 - The date stays the same while the item stays completed.
 - When an item is no longer completed, its rating and completion date are erased. If it is completed again, it gets a new date.
 
+### Filtering by type
+
+- The list can be filtered by one type. Without the filter, it has items of every type.
+- The filter works together with the status filter and with sorting by rating. An item must match both filters.
+- The number of items and pages counts only the items that match the filters.
+- If no items match, the list is empty.
+- An invalid, empty or repeated type is an error. Letter case matters.
+
 ### Sorting by rating
 
 - The list can be sorted from the highest rating to the lowest, or from the lowest to the highest. Without sorting, the newest items come first.
@@ -65,6 +73,8 @@ On 2026-12-19 the owner answered "not important" to every product question: next
 On 2026-12-20 the owner chose the rules in "API documentation". The details are in `specs/api-docs.md`.
 
 On 2026-12-20 the owner chose the rules in "Sorting by rating". The details are in `specs/sort-by-rating.md`.
+
+On 2026-12-20 the owner chose the rules in "Filtering by type". The details are in `specs/filter-by-type.md`.
 
 ## Assumptions
 

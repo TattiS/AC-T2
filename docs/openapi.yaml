@@ -177,10 +177,17 @@ paths:
       operationId: listMedia
       summary: List media items
       description: |
-        Returns the items of the current user page by page, newest first by default. Use `sortByRating` to sort the whole list by rating. A page after the last one has an empty `items` list. Unknown query parameters are ignored.
+        Returns the items of the current user page by page, newest first by default. Use `type` and `status` to filter the list: with both, an item must match both. Use `sortByRating` to sort the whole list by rating. `totalItems` and `totalPages` count only the items that match the filters. A page after the last one has an empty `items` list. Unknown query parameters are ignored.
       security:
         - sessionCookie: []
       parameters:
+        - name: type
+          in: query
+          description: |
+            Return only the items of this type. Without it, the list has items of every type. It can appear only once in a request, and letter case matters.
+          schema:
+            type: string
+            enum: [book, movie, series, game]
         - name: status
           in: query
           description: Return only the items with this status.
@@ -244,6 +251,13 @@ paths:
                     message: "perPage: Too big: expected number to be <=100"
                     errors:
                       perPage: ["Too big: expected number to be <=100"]
+                invalidType:
+                  summary: The type is not valid
+                  value:
+                    message: 'type: Invalid option: expected one of "book"|"movie"|"series"|"game"'
+                    errors:
+                      type:
+                        - 'Invalid option: expected one of "book"|"movie"|"series"|"game"'
                 invalidSort:
                   summary: The sort value is not valid
                   value:

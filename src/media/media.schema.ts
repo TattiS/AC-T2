@@ -32,6 +32,7 @@ const sortByRatingSchema = z.enum(["highest-lowest", "lowest-highest"]);
 
 export const listMediaQuerySchema = z
   .object({
+    type: mediaTypeSchema.optional(),
     status: mediaStatusSchema.optional(),
     sortByRating: sortByRatingSchema.optional(),
     page: z.coerce.number().int().min(1).default(1),
@@ -52,6 +53,7 @@ export const mediaIdParamsSchema = z.object({
   id: z.coerce.number().int().min(1).max(2147483647),
 });
 
+export type MediaTypeValue = z.infer<typeof mediaTypeSchema>;
 export type MediaStatusValue = z.infer<typeof mediaStatusSchema>;
 export type SortByRatingValue = z.infer<typeof sortByRatingSchema>;
 export type CreateMediaInput = z.infer<typeof createMediaSchema>;

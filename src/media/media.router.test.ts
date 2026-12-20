@@ -264,6 +264,86 @@ describe("GET /media?sortByRating", () => {
   });
 });
 
+describe("GET /media?type", () => {
+  async function addItems(): Promise<void> {
+    const items = [
+      { title: "Book 3", type: "book", status: "completed", rating: 3 },
+      { title: "Movie 2", type: "movie", status: "completed", rating: 2 },
+      { title: "Planned book", type: "book", status: "planned" },
+      { title: "Series", type: "series", status: "in_progress" },
+      { title: "Book 5", type: "book", status: "completed", rating: 5 },
+      { title: "Game", type: "game", status: "planned" },
+      { title: "Book 1", type: "book", status: "completed", rating: 1 },
+    ];
+    for (const item of items) {
+      await agent.post("/media").send(item);
+    }
+  }
+
+  it.each([
+    ["type=book", ["Book 1", "Book 5", "Planned book", "Book 3"]],
+    ["type=movie", ["Movie 2"]],
+    ["type=series", ["Series"]],
+    ["type=game", ["Game"]],
+    ["type=book&status=completed", ["Book 1", "Book 5", "Book 3"]],
+    [
+      "type=book&sortByRating=highest-lowest",
+      ["Book 5", "Book 3", "Book 1", "Planned book"],
+    ],
+    [
+      "type=book&status=completed&sortByRating=lowest-highest",
+      ["Book 1", "Book 3", "Book 5"],
+    ],
+    ["type=movie&status=planned", []],
+  ])("returns only the matching items for %s", async (query, titles) => {
+    await addItems();
+
+    const res = await agent.get(`/media?${query}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      items: titles.map((title) => ({ title })),
+      totalItems: titles.length,
+    });
+  });
+
+  it("filters the whole list before splitting it into pages", async () => {
+    await addItems();
+
+    const res = await agent.get("/media?type=book&page=2&perPage=3");
+
+    expect(res.body).toMatchObject({
+      items: [{ title: "Book 3" }],
+      totalItems: 4,
+      totalPages: 2,
+    });
+  });
+
+  it.each(["planned", "in_progress"])(
+    "still rejects sorting %s items by rating",
+    async (status) => {
+      const res = await agent.get(
+        `/media?type=book&status=${status}&sortByRating=highest-lowest`,
+      );
+
+      expect(res.status).toBe(400);
+      expect(res.body).toHaveProperty("errors.sortByRating");
+    },
+  );
+
+  it.each([
+    ["an unknown", "type=podcast"],
+    ["an empty", "type="],
+    ["a capitalized", "type=Book"],
+    ["a repeated", "type=book&type=book"],
+  ])("rejects %s value", async (_name, query) => {
+    const res = await agent.get(`/media?${query}`);
+
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty("errors.type");
+  });
+});
+
 describe("another user's items", () => {
   beforeEach(async () => {
     const otherAgent = request.agent(app);
