@@ -85,6 +85,12 @@ curl.exe -b cookies.txt http://localhost:3000/auth/me
 curl.exe -b cookies.txt http://localhost:3000/media
 ```
 
+## API documentation
+
+Start the server and open `http://localhost:3000/docs`. The Swagger UI page describes every endpoint and can send requests: log in with `POST /auth/login` first (the demo user is already filled in), then call `/media`. These requests change real data.
+
+The page shows `docs/openapi.yaml`. After you change this file, restart the server.
+
 ## Scripts
 
 | Script                 | What it does                                                   |

@@ -12,7 +12,7 @@ A person opens one page, learns how every endpoint behaves, logs in there as the
 
 - `/docs` shows a Swagger UI page with every `/auth` and `/media` endpoint.
 - The page opens without a login in every environment, including production.
-- `/docs` is the only new address. `/` still returns 404.
+- `/docs` is the only new address. Under it, the server serves only the page and the files that the page loads; everything else there returns 404. `/` still returns 404.
 - The page works without internet access.
 
 ### Requests from the page

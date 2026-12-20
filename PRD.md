@@ -11,6 +11,7 @@ This is a learning project with fictional data. It has no frontend.
 - Register, log in, log out and get the current user.
 - Add, view, change and delete media items.
 - List items page by page, newest first, with an optional status filter.
+- Read the API documentation at `/docs` and send requests from it.
 
 ## Business rules
 
@@ -42,9 +43,19 @@ This is a learning project with fictional data. It has no frontend.
 - The date stays the same while the item stays completed.
 - When an item is no longer completed, its rating and completion date are erased. If it is completed again, it gets a new date.
 
+### API documentation
+
+- The page `/docs` is open without a login in every environment, including production. It works without internet access.
+- It describes every `/auth` and `/media` endpoint in English. It can send real requests, with the same login and privacy rules.
+- The login of the demo user is filled in. Anyone can therefore change the demo data; this is accepted, because the data is fictional.
+- The OpenAPI file has no address of its own, and `/` does not lead to `/docs`.
+- When an endpoint changes, its description changes with it.
+
 ## Decisions
 
 On 2026-12-19 the owner answered "not important" to every product question: next feature, API clients, erasing of rating and date, manual completion date, rating removal, duplicates, more statuses, time zone, other rules and existing data. The current behavior of the code is therefore the rule.
+
+On 2026-12-20 the owner chose the rules in "API documentation". The details are in `specs/api-docs.md`.
 
 ## Assumptions
 
